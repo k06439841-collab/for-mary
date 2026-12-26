@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#030205" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="For Mary ♥" />
+  <meta property="og:description" content="Real flowers die. These don't." />
+  <title>For Mary ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030205;
+      --bg-code: #040307;
+      --text-main: #f3eaf0;
+      --text-dim: #8b7e88;
+      --accent-pink: #ff6fa8;
+      --accent-red: #e8254d;
+      --border: rgba(255, 220, 235, 0.09);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: var(--mono);
+      touch-action: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(ellipse at 50% 34%, rgba(165, 20, 62, 0.14) 0%, rgba(28, 6, 18, 0.08) 42%, var(--bg) 74%);
+    }
+
+    /* TOP STAGE (68% like reference videos, expands to 100% when code hidden) */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 68%;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      transition: flex-basis 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app.code-hidden .stage-wrap {
+      flex: 1 1 100%;
+    }
+
+    canvas#scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    canvas#scene:active {
+      cursor: grabbing;
+    }
+
+    /* Overlay Typography on Stage */
+    .stage-top-text {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 520px);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: clamp(12.5px, 3.3vw, 15.5px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: rgba(246, 236, 242, 0.94);
+      text-shadow: 0 0 18px rgba(255, 85, 138, 0.34);
+      pointer-events: none;
+      z-index: 6;
+      min-height: 22px;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      line-height: 1.45;
+    }
+
+    .stage-top-text .love-headline {
+      display: block;
+      font-size: clamp(16px, 4.4vw, 21px);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #fff2f7;
+      text-shadow: 0 0 18px rgba(255, 68, 128, 0.72), 0 0 36px rgba(255, 45, 100, 0.38);
+      margin-bottom: 3px;
+    }
+
+    .stage-top-text .love-sub {
+      display: block;
+      font-size: clamp(11px, 2.8vw, 13px);
+      font-weight: 400;
+      color: rgba(242, 224, 234, 0.76);
+      letter-spacing: 0.04em;
+    }
+
+    .stage-bottom-text {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 520px);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: clamp(13px, 3.5vw, 16px);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: rgba(250, 238, 245, 0.95);
+      text-shadow: 0 0 20px rgba(255, 72, 128, 0.42);
+      pointer-events: none;
+      z-index: 6;
+      min-height: 24px;
+      transition: opacity 0.55s ease, bottom 0.35s ease;
+    }
+
+    /* Keep closing caption cleanly above floating bar in fullscreen mode */
+    .app.code-hidden .stage-bottom-text {
+      bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .stage-bottom-text .heart-inline {
+      color: #ff3b6b;
+      display: inline-block;
+      margin-left: 3px;
+      text-shadow: 0 0 12px rgba(255, 45, 95, 0.85);
+      animation: softBeat 1.8s ease-in-out infinite;
+    }
+
+    .hint-pill {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      color: rgba(255, 206, 224, 0.84);
+      background: rgba(24, 10, 18, 0.58);
+      border: 1px solid rgba(255, 130, 175, 0.28);
+      padding: 7px 15px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      z-index: 7;
+      opacity: 0;
+      transition: opacity 0.5s ease, bottom 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .app.code-hidden .hint-pill {
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hint-pill.visible {
+      opacity: 1;
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0px); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    @keyframes softBeat {
+      0%, 100% { transform: scale(1); }
+      28% { transform: scale(1.18); }
+      45% { transform: scale(1.02); }
+      62% { transform: scale(1.12); }
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: rgba(255, 150, 185, 0.88);
+      vertical-align: -0.15em;
+      margin-left: 2px;
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* DIVIDER BAR */
+    .divider-bar {
+      position: relative;
+      z-index: 10;
+      height: 34px;
+      flex: 0 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(16px, calc(50% - 240px));
+      background: rgba(6, 4, 9, 0.95);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255, 220, 235, 0.04);
+    }
+
+    .app.code-hidden .divider-bar {
+      position: absolute;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 420px);
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 0 14px;
+      background: rgba(12, 7, 14, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .handle-label {
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      color: rgba(226, 210, 220, 0.82);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .handle-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff3562, #ff8ac0);
+      box-shadow: 0 0 8px rgba(255, 65, 120, 0.75);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 220, 235, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(235, 220, 230, 0.80);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 3.5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn:active {
+      background: rgba(255, 95, 145, 0.16);
+      border-color: rgba(255, 110, 160, 0.44);
+      color: #fff;
+    }
+
+    .ctrl-btn.active {
+      border-color: rgba(255, 105, 155, 0.45);
+      color: #ff9bc2;
+    }
+
+    /* BOTTOM CODE PANEL (30% split like the reference videos) */
+    .code-panel {
+      position: relative;
+      flex: 0 0 30%;
+      min-height: 0;
+      width: 100%;
+      background: var(--bg-code);
+      overflow: hidden;
+      transition: flex-basis 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .app.code-hidden .code-panel {
+      flex: 0 0 0%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .code-viewport {
+      position: relative;
+      width: min(100%, 500px);
+      height: 100%;
+      margin: 0 auto;
+      padding: 8px 10px 18px 8px;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%);
+    }
+
+    .code-scroll {
+      will-change: transform;
+      font-family: var(--mono);
+      font-size: clamp(8.8px, 2.2vw, 10.8px);
+      line-height: 1.56;
+      white-space: pre;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 9px;
+      padding: 0 2px;
+      border-radius: 3px;
+      transition: background 0.35s ease;
+    }
+
+    .code-line.hl {
+      background: rgba(255, 70, 130, 0.08);
+    }
+
+    .ln {
+      width: 22px;
+      flex: 0 0 22px;
+      text-align: right;
+      color: rgba(135, 120, 138, 0.36);
+      font-size: 0.92em;
+    }
+
+    .lc {
+      color: rgba(212, 202, 214, 0.74);
+    }
+
+    .tk-kw { color: #e86c9a; }
+    .tk-fn { color: #f6b2cc; }
+    .tk-str { color: #ff8fb3; }
+    .tk-num { color: #e2a4ff; }
+    .tk-cm { color: rgba(140, 126, 145, 0.58); font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-top-text" id="topText"></div>
+      <div class="stage-bottom-text" id="bottomText"></div>
+      <div class="hint-pill" id="hintPill">tap the heart to open ♥</div>
+    </div>
+
+    <div class="divider-bar">
+      <div class="handle-label">
+        <span class="handle-dot"></span>
+        <span id="handleText">for mary</span>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" id="btnAudio" type="button" aria-label="Toggle music">♪ sound</button>
+        <button class="ctrl-btn active" id="btnCode" type="button" aria-label="Toggle code">&lt;/&gt; code</button>
+        <button class="ctrl-btn" id="btnReplay" type="button" aria-label="Replay">↻ replay</button>
+      </div>
+    </div>
+
+    <div class="code-panel" id="codePanel">
+      <div class="code-viewport">
+        <div class="code-scroll" id="codeScroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    //  EASY CUSTOMIZATION — Change any text here anytime!
+    // =========================================================================
+    const CONFIG = {
+      recipient: "Mary",
+      tagText: "for Mary",
+      handle: "for mary",
+      introCaption: "coded a love letter for Mary.",
+      letterLines: [
+        "Dear Mary,",
+        "",
+        "If I could give you one thing,",
+        "I'd let you see yourself",
+        "the way I do."
+      ],
+      bouquetTitle: "I Love you Mary",
+      bouquetCaption: "Real flowers die. These don't.",
+      closingCaption: "Yours, forever.",
+      letterHoldSeconds: 7.4
+    };
+
+    // =========================================================================
+    //  DOM REFERENCES
+    // =========================================================================
+    const appEl = document.getElementById("app");
+    const stageWrap = document.getElementById("stageWrap");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const topTextEl = document.getElementById("topText");
+    const bottomTextEl = document.getElementById("bottomText");
+    const hintPillEl = document.getElementById("hintPill");
+    const codeScrollEl = document.getElementById("codeScroll");
+    const handleTextEl = document.getElementById("handleText");
+    const btnAudio = document.getElementById("btnAudio");
+    const btnCode = document.getElementById("btnCode");
+    const btnReplay = document.getElementById("btnReplay");
+
+    handleTextEl.textContent = CONFIG.handle;
+
+    // =========================================================================
+    //  SCROLLING PYTHON CODE PANEL (Cleanly sized for 390px mobile — zero clipping)
+    // =========================================================================
+    const SOURCE_LINES = [
+      `# ============================================`,
+      `#  For ${CONFIG.recipient} — Love Letter & Eternal Roses`,
+      `# ============================================`,
+      `RECIPIENT    = "${CONFIG.tagText}"`,
+      `LOVE_MESSAGE = "${CONFIG.bouquetTitle} ♥"`,
+      `INTRO_TEXT   = "${CONFIG.introCaption}"`,
+      `OPENING_TEXT = "${CONFIG.bouquetCaption}"`,
+      `CLOSING_TEXT = "${CONFIG.closingCaption} ♥"`,
+      `THEME        = "red_and_pink"  # crimson+pink`,
+      ``,
+      `# 3D Perspective Camera & Split Stage`,
+      `CAM_Z = 9.20`,
+      `FOCAL = 1180.0`,
+      `FPS   = 60`,
+      ``,
+      `# Velvet Red & Blush Pink Rose Palettes`,
+      `PALETTES = {`,
+      `    "velvet_red": {`,
+      `        "shadow": ( 88,   6,  24),  # wine`,
+      `        "core":   (174,  14,  46),  # crimson`,
+      `        "mid":    (226,  32,  76),  # ruby`,
+      `        "rim":    (255,  88, 124),  # edge`,
+      `        "outer":  (255, 174, 196),  # glow`,
+      `    },`,
+      `    "blush_pink": {`,
+      `        "shadow": (118,  16,  62),  # velvet`,
+      `        "core":   (198,  40, 108),  # rose`,
+      `        "mid":    (242,  88, 154),  # blush`,
+      `        "rim":    (255, 154, 200),  # soft`,
+      `        "outer":  (255, 222, 238),  # silk`,
+      `    },`,
+      `}`,
+      ``,
+      `# Stage 1 — Woven Envelope & Ruby Wax Seal`,
+      `def build_envelope(recipient="${CONFIG.recipient}"):`,
+      `    mesh = ascii_grid(w=2.76, h=1.92)`,
+      `    flap = hinge_flap(mesh, pivot_y=+0.96)`,
+      `    seal = wax_heart_3d(color="velvet_red")`,
+      `    return mesh, flap, seal`,
+      ``,
+      `def open_love_letter(t, flap_angle):`,
+      `    letter = [`,
+      `        "Dear ${CONFIG.recipient},",`,
+      `        "If I could give you one thing,",`,
+      `        "I'd let you see yourself",`,
+      `        "the way I do.",`,
+      `    ]`,
+      `    slide_card_up(ease_out(t), lines=letter)`,
+      ``,
+      `# Stage 2 — Dissolve Into 3D Particle Vortex`,
+      `def morph_to_roses(env_pts, rose_pts, u):`,
+      `    swirl = 2.6 * math.pi * (1.0 - u)`,
+      `    pos = lerp3d(env_pts, rose_pts, u)`,
+      `    return spiral_lift(pos, angle=swirl)`,
+      ``,
+      `# Stage 3 — 3D Parametric Roses (Spiraled)`,
+      `SURFACE_CHARS = list("abcdefghijklmnopqrstuvwxyz")`,
+      ``,
+      `def sample_3d_rose(tiers=6, theme="red"):`,
+      `    points = []`,
+      `    for tier in range(tiers):`,
+      `        petals = 5 + tier * 2`,
+      `        tilt   = lerp(0.18, 1.18, tier/tiers)`,
+      `        points += sculpt_petals(petals, tilt)`,
+      `    return points`,
+      ``,
+      `# Stage 4 — 7-Rose Red & Pink Bouquet`,
+      `BOUQUET = [`,
+      `    ("hybrid_hero",  0.00,  0.54,  0.42, 1.16),`,
+      `    ("velvet_red",  -0.96,  0.76,  0.14, 0.90),`,
+      `    ("blush_pink",   0.98,  0.74,  0.14, 0.90),`,
+      `    ("blush_pink",  -0.56,  1.42, -0.14, 0.86),`,
+      `    ("velvet_red",   0.58,  1.42, -0.12, 0.86),`,
+      `    ("velvet_red",  -1.26,  0.08,  0.06, 0.82),`,
+      `    ("blush_pink",   1.26,  0.08,  0.06, 0.82),`,
+      `]`,
+      ``,
+      `def render_eternal_bouquet(t):`,
+      `    wrap   = ascii_cone(waist=-0.96)`,
+      `    leaves = emerald_foliage(count=18)`,
+      `    ribbon = silk_bow(knot=(0, -0.96, 0.40))`,
+      `    tag    = gift_tag("${CONFIG.tagText} ♥", swing=t)`,
+      `    return composite_3d(BOUQUET, wrap, ribbon)`,
+      ``,
+      `if __name__ == "__main__":`,
+      `    # Real flowers die. These bloom forever.`,
+      `    run_forever(for_whom="${CONFIG.recipient}")`
+    ];
+
+    function highlightPython(line) {
+      const esc = line
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      let codePart = esc;
+      let commentPart = "";
+      let inStr = false;
+      for (let i = 0; i < esc.length; i++) {
+        if (esc[i] === '"') inStr = !inStr;
+        if (esc[i] === "#" && !inStr) {
+          codePart = esc.slice(0, i);
+          commentPart = `<span class="tk-cm">${esc.slice(i)}</span>`;
+          break;
+        }
+      }
+
+      const tokenized = codePart.replace(
+        /("[^"]*")|\b(def|return|for|in|if|range|True|False|None)\b|\b([0-9]+(?:\.[0-9]+)?)\b|\b([a-z_][a-z0-9_]*)(?=\()/g,
+        (m, str, kw, num, fn) => {
+          if (str) return `<span class="tk-str">${str}</span>`;
+          if (kw) return `<span class="tk-kw">${kw}</span>`;
+          if (num) return `<span class="tk-num">${num}</span>`;
+          if (fn) return `<span class="tk-fn">${fn}</span>`;
+          return m;
+        }
+      );
+
+      return tokenized + commentPart;
+    }
+
+    const codeLineEls = [];
+    {
+      const frag = document.createDocumentFragment();
+      SOURCE_LINES.forEach((line, idx) => {
+        const row = document.createElement("div");
+        row.className = "code-line";
+        row.innerHTML = `<span class="ln">${idx + 1}</span><span class="lc">${highlightPython(line) || " "}</span>`;
+        codeLineEls.push(row);
+        frag.appendChild(row);
+      });
+      codeScrollEl.appendChild(frag);
+    }
+
+    // =========================================================================
+    //  SOFT GENERATIVE ROMANTIC MUSIC (Web Audio API)
+    // =========================================================================
+    const SoundEngine = (() => {
+      let ac = null;
+      let masterGain = null;
+      let enabled = true;
+      let started = false;
+      let step = 0;
+
+      const chords = [
+        [261.63, 329.63, 349.23, 440.00, 523.25, 659.25],
+        [220.00, 261.63, 329.63, 392.00, 493.88, 659.25],
+        [293.66, 349.23, 440.00, 523.25, 659.25, 587.33],
+        [233.08, 293.66, 349.23, 440.00, 523.25, 587.33]
+      ];
+
+      function init() {
+        if (ac) {
+          if (ac.state === "suspended") ac.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ac = new AudioCtx();
+        masterGain = ac.createGain();
+        masterGain.gain.value = enabled ? 0.22 : 0.0001;
+        masterGain.connect(ac.destination);
+      }
+
+      function playNote(freq, dur = 2.8, vol = 0.14, delaySec = 0) {
+        if (!ac || !enabled) return;
+        const now = ac.currentTime + delaySec;
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(420, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        const g2 = ac.createGain();
+        g2.gain.value = 0.16;
+
+        osc1.connect(filter);
+        osc2.connect(g2);
+        g2.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.08);
+        osc2.stop(now + dur + 0.08);
+      }
+
+      function playChime() {
+        init();
+        if (!ac || !enabled) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playNote(f, 2.2, 0.11, i * 0.08);
+        });
+      }
+
+      function playSparkle() {
+        if (!ac || !enabled) return;
+        const notes = [659.25, 783.99, 880, 1046.5, 1174.66];
+        playNote(notes[Math.floor(Math.random() * notes.length)], 1.4, 0.07, 0);
+      }
+
+      function tick() {
+        if (!ac || !enabled) return;
+        const chordIdx = Math.floor(step / 6) % chords.length;
+        const noteIdx = step % 6;
+        const chord = chords[chordIdx];
+        if (noteIdx === 0) playNote(chord[0] * 0.5, 4.4, 0.13, 0);
+        playNote(chord[noteIdx], 2.9, 0.095, 0);
+        step++;
+      }
+
+      function start() {
+        init();
+        if (started) return;
+        started = true;
+        tick();
+        setInterval(tick, 680);
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (masterGain && ac) {
+          const now = ac.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(enabled ? 0.22 : 0.0001, now, 0.12);
+        }
+        if (enabled && !started && ac) start();
+        return enabled;
+      }
+
+      return { start, toggle, playChime, playSparkle };
+    })();
+
+    // =========================================================================
+    //  HIGH-SPEED ASCII GLYPH SPRITE ATLAS (With Solid Velvet Backing Discs!)
+    // =========================================================================
+    // Each character cell has crisp bold ASCII letter + subtle solid dark-velvet
+    // backing on rose shadow/core/mid/rim stops so petals cleanly occlude petals behind them!
+    const SURFACE_CHARS = "abcdefghijklmnopqrstuvwxyz";
+    const EXTRA_CHARS = ".:*+♥";
+    const ALL_CHARS = SURFACE_CHARS + EXTRA_CHARS; // 31 chars
+
+    const PALETTE = [
+      // 0..4 Velvet Red Rose (deep wine -> glowing ruby -> luminous rose-red rim)
+      { r: 88,  g: 6,   b: 22,  glow: 0, bg: "rgba(32, 3, 10, 0.94)" },
+      { r: 168, g: 14,  b: 44,  glow: 0, bg: "rgba(58, 5, 16, 0.92)" },
+      { r: 224, g: 28,  b: 68,  glow: 2, bg: "rgba(86, 8, 26, 0.88)" },
+      { r: 255, g: 82,  b: 118, glow: 5, bg: "rgba(118, 16, 42, 0.78)" },
+      { r: 255, g: 176, b: 196, glow: 8, bg: "rgba(148, 28, 58, 0.62)" },
+      // 5..9 Blush Pink Rose (velvet magenta -> vibrant rose -> luminous silk pink rim)
+      { r: 112, g: 14,  b: 58,  glow: 0, bg: "rgba(42, 5, 24, 0.94)" },
+      { r: 192, g: 34,  b: 102, glow: 0, bg: "rgba(74, 12, 42, 0.92)" },
+      { r: 240, g: 82,  b: 148, glow: 2, bg: "rgba(104, 20, 62, 0.88)" },
+      { r: 255, g: 152, b: 200, glow: 5, bg: "rgba(136, 34, 82, 0.78)" },
+      { r: 255, g: 220, b: 238, glow: 8, bg: "rgba(164, 52, 104, 0.62)" },
+      // 10..14 Hero Hybrid Rose (velvet red heart blending into glowing rosy-pink rim!)
+      { r: 96,  g: 8,   b: 32,  glow: 0, bg: "rgba(38, 4, 14, 0.94)" },
+      { r: 186, g: 18,  b: 62,  glow: 0, bg: "rgba(68, 8, 26, 0.92)" },
+      { r: 238, g: 52,  b: 108, glow: 3, bg: "rgba(98, 16, 46, 0.88)" },
+      { r: 255, g: 122, b: 172, glow: 6, bg: "rgba(132, 28, 68, 0.78)" },
+      { r: 255, g: 206, b: 228, glow: 9, bg: "rgba(162, 46, 92, 0.62)" },
+      // 15..18 Emerald Foliage & Stems
+      { r: 18,  g: 52,  b: 38,  glow: 0, bg: "rgba(8, 22, 16, 0.82)" },
+      { r: 34,  g: 96,  b: 66,  glow: 0, bg: "rgba(12, 34, 24, 0.78)" },
+      { r: 58,  g: 146, b: 102, glow: 1, bg: "rgba(18, 48, 34, 0.70)" },
+      { r: 102, g: 202, b: 150, glow: 3, bg: "rgba(24, 62, 44, 0.56)" },
+      // 19..22 Envelope & Bouquet Paper Wrap (Silver-Lilac ASCII)
+      { r: 62,  g: 58,  b: 72,  glow: 0, bg: "rgba(16, 14, 20, 0.72)" },
+      { r: 112, g: 106, b: 122, glow: 0, bg: "rgba(24, 22, 30, 0.68)" },
+      { r: 172, g: 164, b: 182, glow: 1, bg: "rgba(32, 28, 38, 0.56)" },
+      { r: 230, g: 222, b: 236, glow: 3, bg: "rgba(42, 36, 48, 0.42)" },
+      // 23..25 Silk Ribbon Bow & Shimmer
+      { r: 152, g: 142, b: 154, glow: 1, bg: "rgba(28, 24, 30, 0.65)" },
+      { r: 218, g: 208, b: 220, glow: 3, bg: "rgba(44, 38, 46, 0.52)" },
+      { r: 255, g: 244, b: 250, glow: 7, bg: "rgba(64, 52, 62, 0.36)" }
+    ];
+
+    const CELL = 28;
+    const atlas = document.createElement("canvas");
+    atlas.width = ALL_CHARS.length * CELL;
+    atlas.height = PALETTE.length * CELL;
+    const actx = atlas.getContext("2d");
+
+    function buildGlyphAtlas() {
+      actx.clearRect(0, 0, atlas.width, atlas.height);
+      actx.textAlign = "center";
+      actx.textBaseline = "middle";
+      actx.font = `700 17px "JetBrains Mono", Consolas, monospace`;
+
+      for (let p = 0; p < PALETTE.length; p++) {
+        const c = PALETTE[p];
+        for (let ch = 0; ch < ALL_CHARS.length; ch++) {
+          const cx = ch * CELL + CELL * 0.5;
+          const cy = p * CELL + CELL * 0.52;
+
+          // Subtle velvet dot backing gives genuine solid 3D surface occlusion!
+          if (c.bg) {
+            actx.shadowBlur = 0;
+            actx.fillStyle = c.bg;
+            actx.beginPath();
+            actx.arc(cx, cy, CELL * 0.34, 0, Math.PI * 2);
+            actx.fill();
+          }
+
+          actx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
+          if (c.glow > 0) {
+            actx.shadowColor = `rgba(${c.r},${c.g},${c.b},0.85)`;
+            actx.shadowBlur = c.glow;
+          } else {
+            actx.shadowBlur = 0;
+          }
+          actx.fillText(ALL_CHARS[ch], cx, cy + 0.5);
+        }
+      }
+      actx.shadowBlur = 0;
+    }
+    buildGlyphAtlas();
+
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (t) => {
+      const x = clamp(t, 0, 1);
+      return x * x * (3 - 2 * x);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOutCubic = (t) => {
+      const x = clamp(t, 0, 1);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    // =========================================================================
+    //  1. 3D WOVEN ASCII ENVELOPE + HINGED FLAP + PLUMP 3D RUBY WAX HEART SEAL
+    // =========================================================================
+    function generateEnvelopeData() {
+      const rng = makeRng(20260214);
+      const bodyPts = [];
+      const flapPts = [];
+      const heartPts = [];
+
+      const W = 2.86;
+      const H = 1.98;
+      const cols = 46;
+      const rows = 30;
+
+      for (let r = 0; r <= rows; r++) {
+        const v = r / rows;
+        const y = (v - 0.5) * H;
+        for (let c = 0; c <= cols; c++) {
+          const u = c / cols;
+          const x = (u - 0.5) * W;
+
+          const nx = Math.abs(x) / (W * 0.5);
+          const ny = (y + H * 0.5) / H;
+          const borderDist = Math.min(u, 1 - u, v, 1 - v);
+
+          const diagBottom = Math.abs(ny - (0.50 * (1 - nx) + 0.02));
+          const diagTop = Math.abs((1 - ny) - 0.50 * (1 - nx));
+          const isCrease = diagBottom < 0.044 || diagTop < 0.036;
+          const isEdge = borderDist < 0.04;
+
+          if (!isEdge && !isCrease && rng() < 0.08) continue;
+
+          let colorIdx = 20;
+          if (isEdge) colorIdx = 22;
+          else if (isCrease) colorIdx = 19;
+          else {
+            const shade = 0.42 + 0.42 * (1 - nx * 0.5) + 0.16 * v + (rng() - 0.5) * 0.16;
+            colorIdx = shade > 0.78 ? 22 : shade > 0.54 ? 21 : shade > 0.32 ? 20 : 19;
+          }
+
+          // Upper V belongs to back interior of envelope so card slides cleanly in FRONT of back, BEHIND front pocket!
+          const inUpperV = (1 - ny) < 0.52 * (1 - nx) + 0.03;
+          const z = inUpperV ? -0.10 : 0.08;
+
+          bodyPts.push({
+            x, y, z,
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col: inUpperV ? Math.max(19, colorIdx - 1) : colorIdx,
+            size: isEdge ? 1.15 : 1.02,
+            alpha: inUpperV ? 0.62 : 0.96,
+            seed: rng()
+          });
+        }
+      }
+
+      // Top triangular hinged flap
+      const fRows = 19;
+      for (let r = 0; r <= fRows; r++) {
+        const t = r / fRows;
+        const localY = -t * (H * 0.52);
+        const halfW = (W * 0.5) * (1 - t);
+        const count = Math.max(1, Math.round(cols * (1 - t)));
+        for (let c = 0; c <= count; c++) {
+          const u = count === 0 ? 0.5 : c / count;
+          const x = (u - 0.5) * 2 * halfW;
+          const isEdge = r === 0 || c === 0 || c === count;
+          if (!isEdge && rng() < 0.08) continue;
+
+          const shade = 0.48 + 0.40 * (1 - t) + (rng() - 0.5) * 0.14;
+          const col = isEdge ? 22 : shade > 0.70 ? 21 : 20;
+
+          flapPts.push({
+            x,
+            ly: localY,
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col,
+            size: isEdge ? 1.14 : 1.02,
+            alpha: 0.96,
+            seed: rng()
+          });
+        }
+      }
+
+      // PLUMP 3D RUBY WAX HEART SEAL — Dense regular Cartesian grid (ZERO spoke gaps!)
+      const gridN = 25;
+      const heartScale = 0.36;
+      for (let iy = -gridN; iy <= gridN; iy++) {
+        for (let ix = -gridN; ix <= gridN; ix++) {
+          const hx = (ix / gridN) * 1.32;
+          const hy = (iy / gridN) * 1.28 + 0.10;
+          // Smooth implicit heart equation: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+          const a = hx * hx + hy * hy - 1.0;
+          const f = a * a * a - hx * hx * hy * hy * hy;
+          if (f > 0) continue;
+
+          // Smooth pillowed dome thickness from inside distance (-f)
+          const depth = Math.pow(clamp(-f * 1.9, 0, 1), 0.36);
+          const x = hx * heartScale;
+          const y = (hy - 0.08) * heartScale - 0.04;
+          const z = 0.14 + depth * 0.28;
+
+          // Juicy top-left specular highlight on sculpted wax seal!
+          const dxS = hx + 0.42;
+          const dyS = hy - 0.42;
+          const spec = Math.exp(-(dxS * dxS + dyS * dyS) * 3.8);
+          const lum = clamp(0.14 + depth * 0.54 + spec * 0.55, 0, 1);
+
+          let col = 0;
+          if (lum > 0.84) col = 4;
+          else if (lum > 0.64) col = 3;
+          else if (lum > 0.42) col = 2;
+          else if (lum > 0.24) col = 1;
+          else col = 0;
+
+          heartPts.push({
+            x, y, z,
+            vx: (x + (rng() - 0.5) * 0.5) * 3.0,
+            vy: (y + 0.35 + rng() * 0.8) * 2.5,
+            vz: (rng() - 0.2) * 2.2,
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col,
+            size: 1.06 + depth * 0.24,
+            seed: rng()
+          });
+        }
+      }
+
+      return { W, H, bodyPts, flapPts, heartPts };
+    }
+
+    // =========================================================================
+    //  2. SCULPTURAL 3D RED & PINK BOUQUET (7 Distinct Lush Roses + Foliage + Wrap + Bow)
+    // =========================================================================
+    function generateBouquetData() {
+      const rng = makeRng(7772026);
+      const pts = [];
+
+      // Concentric layered rose generator — creates unmistakable curved rose petals
+      // with luminous glowing rims & rich dark-velvet cups (just like @kinet.dev!)
+      function addSculptedRose(spec, roseIdx) {
+        const { cx, cy, cz, scale, tiltX, tiltZ, themeBase, tiers, appearStart } = spec;
+        const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+        const cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
+
+        // Tight velvety center swirl bud
+        for (let i = 0; i < 36; i++) {
+          const t = i / 35;
+          const a = t * Math.PI * 5.2 + roseIdx;
+          const rOpen = (0.02 + 0.14 * t) * scale;
+          const rClosed = rOpen * 0.65;
+          const hOpen = (0.20 - 0.04 * t) * scale;
+          const hClosed = hOpen * 1.1;
+
+          const rotPt = (rad, h) => {
+            const lx = Math.cos(a) * rad;
+            const lz = Math.sin(a) * rad;
+            const ly = h;
+            const y1 = ly * cosX - lz * sinX;
+            const z1 = ly * sinX + lz * cosX;
+            const x2 = lx * cosZ - y1 * sinZ;
+            const y2 = lx * sinZ + y1 * cosZ;
+            return [cx + x2, cy + y2, cz + z1];
+          };
+
+          const c0 = rotPt(rClosed, hClosed);
+          const o1 = rotPt(rOpen, hOpen);
+          const stop = t > 0.65 ? 3 : t > 0.30 ? 2 : 1;
+          pts.push({
+            kind: "rose",
+            roseIdx,
+            appearStart,
+            cx0: c0[0], cy0: c0[1], cz0: c0[2],
+            x: o1[0], y: o1[1], z: o1[2],
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col: themeBase + stop,
+            size: (1.28 + 0.2 * t) * scale,
+            alpha: 0.98,
+            seed: rng()
+          });
+        }
+
+        // Layered concentric petal rings (inner bud -> lush curled outer petals)
+        for (let tier = 0; tier < tiers; tier++) {
+          const lt = tier / (tiers - 1); // 0 inner .. 1 outer
+          const petalsInTier = 4 + Math.round(tier * 1.5);
+          const tierPhase = tier * 1.08 + roseIdx * 0.9;
+
+          const baseRadius = lerp(0.11, 0.36, Math.pow(lt, 0.9));
+          const petalLen = lerp(0.24, 0.56, Math.pow(lt, 0.78));
+          const openAngle = lerp(0.28, 1.18, Math.pow(lt, 0.85));
+          const closedAngle = lerp(0.12, 0.36, lt);
+          const halfSpan = (Math.PI / petalsInTier) * lerp(1.18, 1.06, lt);
+
+          const vRows = tier >= tiers - 2 ? 5 : 4;
+          const uCols = tier >= tiers - 2 ? 6 : 5;
+
+          for (let p = 0; p < petalsInTier; p++) {
+            const phi = tierPhase + (p / petalsInTier) * Math.PI * 2;
+            const pJitter = (rng() - 0.5) * 0.08;
+
+            for (let iv = 0; iv < vRows; iv++) {
+              // Concentrate points slightly toward the luminous upper petal rim!
+              const vRaw = iv / (vRows - 1);
+              const v = 0.22 + 0.78 * Math.pow(vRaw, 0.85);
+              const silhouette = Math.sin(Math.pow(v, 0.7) * Math.PI * 0.90);
+
+              for (let iu = 0; iu < uCols; iu++) {
+                const u = (iu / (uCols - 1)) * 2 - 1; // -1..+1 across petal width
+
+                const evalPos = (bloom) => {
+                  const tilt = lerp(closedAngle, openAngle, bloom);
+                  const ang = phi + pJitter + u * halfSpan * (0.55 + 0.48 * silhouette);
+                  // Characteristic inward cup + graceful outward curled lip at v near 1!
+                  const cup = -0.075 * (1 - u * u) * silhouette;
+                  const lipCurl = v > 0.68 ? 0.16 * bloom * Math.pow((v - 0.68) / 0.32, 1.7) * (0.35 + 0.65 * lt) : 0;
+                  const scallop = 0.024 * Math.cos(u * Math.PI * 1.5) * v;
+
+                  const rad = (baseRadius + Math.sin(tilt) * petalLen * v + lipCurl + cup) * scale;
+                  const h = (Math.cos(tilt) * petalLen * v - 0.10 * lt + scallop) * scale;
+
+                  const lx = Math.cos(ang) * rad;
+                  const lz = Math.sin(ang) * rad;
+                  const ly = h;
+
+                  const y1 = ly * cosX - lz * sinX;
+                  const z1 = ly * sinX + lz * cosX;
+                  const x2 = lx * cosZ - y1 * sinZ;
+                  const y2 = lx * sinZ + y1 * cosZ;
+                  return [cx + x2, cy + y2, cz + z1];
+                };
+
+                const c0 = evalPos(0.08);
+                const o1 = evalPos(1.0);
+
+                // HIGH-CONTRAST VELVET SHADING:
+                // Deep shadow inside the petal cup (iv=0,1) -> vivid mid (iv=2) -> bright luminous glowing rim (iv=last)!
+                const isTopRim = iv === vRows - 1;
+                const isNearRim = iv === vRows - 2;
+                let stop;
+                if (isTopRim) {
+                  stop = Math.abs(u) < 0.75 ? 4 : 3; // Crisp glowing rim arc on EVERY petal!
+                } else if (isNearRim) {
+                  stop = 3;
+                } else if (iv === vRows - 3) {
+                  stop = 2;
+                } else if (iv === 1) {
+                  stop = 1;
+                } else {
+                  stop = 0; // Dark velvet cup shadow separating tiers!
+                }
+
+                pts.push({
+                  kind: "rose",
+                  roseIdx,
+                  appearStart,
+                  cx0: c0[0], cy0: c0[1], cz0: c0[2],
+                  x: o1[0], y: o1[1], z: o1[2],
+                  ch: Math.floor(rng() * SURFACE_CHARS.length),
+                  col: themeBase + stop,
+                  size: (isTopRim ? 1.48 : 1.32) * Math.min(1.18, scale * 1.06),
+                  alpha: isTopRim ? 1.0 : 0.94,
+                  seed: rng()
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // 7 WELL-SEPARATED, DISTINCT ROSES (Red & Pink Bouquet — zero muddy overlap!)
+      // Center hero rose: Hybrid Crimson-to-Pink (10), surrounded by alternating Velvet Red (0) & Blush Pink (5)!
+      const ROSE_SPECS = [
+        // 0: Grand Center Hero Rose (faces forward toward viewer)
+        { cx:  0.00, cy:  0.58, cz:  0.46, scale: 1.06, tiltX: 0.92, tiltZ:  0.00, themeBase: 10, tiers: 5, appearStart: 0.00 },
+        // 1 & 2: Left & Right Mid-Upper Roses (Red & Pink)
+        { cx: -0.98, cy:  0.80, cz:  0.14, scale: 0.84, tiltX: 0.78, tiltZ:  0.34, themeBase:  0, tiers: 4, appearStart: 0.20 },
+        { cx:  0.98, cy:  0.78, cz:  0.14, scale: 0.84, tiltX: 0.78, tiltZ: -0.34, themeBase:  5, tiers: 4, appearStart: 0.30 },
+        // 3 & 4: Top Crown Roses (Pink & Red)
+        { cx: -0.54, cy:  1.44, cz: -0.14, scale: 0.78, tiltX: 0.64, tiltZ:  0.18, themeBase:  5, tiers: 4, appearStart: 0.40 },
+        { cx:  0.56, cy:  1.44, cz: -0.12, scale: 0.78, tiltX: 0.64, tiltZ: -0.18, themeBase:  0, tiers: 4, appearStart: 0.50 },
+        // 5 & 6: Lower Flanking Roses (Red & Pink)
+        { cx: -1.24, cy:  0.08, cz:  0.10, scale: 0.76, tiltX: 0.84, tiltZ:  0.52, themeBase:  5, tiers: 4, appearStart: 0.60 },
+        { cx:  1.24, cy:  0.08, cz:  0.10, scale: 0.76, tiltX: 0.84, tiltZ: -0.52, themeBase:  0, tiers: 4, appearStart: 0.70 }
+      ];
+
+      ROSE_SPECS.forEach((spec, i) => addSculptedRose(spec, i));
+
+      // Lush Emerald Botanical Leaves framing the outer silhouette of the bouquet
+      const leafCount = 18;
+      for (let i = 0; i < leafCount; i++) {
+        const ang = (i / leafCount) * Math.PI * 2 + 0.14;
+        const ringR = 1.38 + 0.22 * Math.sin(i * 2.3);
+        const baseX = Math.cos(ang) * ringR * 0.98;
+        const baseY = 0.72 + Math.sin(ang) * 0.82;
+        const baseZ = -0.22 + Math.cos(ang * 2) * 0.16;
+        const leafLen = 0.58 + 0.18 * rng();
+        const leafW = 0.24 + 0.05 * rng();
+        const dirX = Math.cos(ang) * 0.86;
+        const dirY = Math.sin(ang) * 0.74 + 0.14;
+        const dirZ = -0.18 + (rng() - 0.5) * 0.24;
+        const perpX = -dirY;
+        const perpY = dirX;
+
+        for (let iv = 0; iv < 8; iv++) {
+          const v = iv / 7;
+          const wProfile = Math.sin(v * Math.PI) * leafW;
+          const cols = Math.max(2, Math.round(5 * Math.sin(v * Math.PI) + 1));
+          for (let iu = 0; iu < cols; iu++) {
+            const u = cols === 1 ? 0 : (iu / (cols - 1)) * 2 - 1;
+            const arch = Math.sin(v * Math.PI) * 0.08;
+            const lx = baseX + dirX * v * leafLen + perpX * u * wProfile;
+            const ly = baseY + dirY * v * leafLen + perpY * u * wProfile;
+            const lz = baseZ + dirZ * v * leafLen + arch;
+            const edge = Math.abs(u) > 0.65 || v > 0.80;
+            const col = edge ? 18 : v > 0.52 ? 17 : v > 0.24 ? 16 : 15;
+            pts.push({
+              kind: "foliage",
+              roseIdx: -1,
+              appearStart: 0.14 + (i / leafCount) * 0.34,
+              cx0: lx * 0.7, cy0: ly - 0.22, cz0: lz,
+              x: lx, y: ly, z: lz,
+              ch: Math.floor(rng() * SURFACE_CHARS.length),
+              col,
+              size: 1.06,
+              alpha: 0.92,
+              seed: rng()
+            });
+          }
+        }
+      }
+
+      // 3D Fluted Silvery ASCII Bouquet Wrap Cone (rich dense pleats!)
+      const wrapRows = 32;
+      for (let r = 0; r <= wrapRows; r++) {
+        const t = r / wrapRows;
+        const y = lerp(-2.06, 0.42, t);
+        const waistDist = y - (-0.98);
+        let radX, radZ;
+        if (waistDist >= 0) {
+          const u = waistDist / 1.40;
+          radX = lerp(0.32, 1.46, Math.pow(u, 0.78));
+          radZ = lerp(0.28, 1.02, Math.pow(u, 0.82));
+        } else {
+          const d = -waistDist / 1.08;
+          radX = lerp(0.32, 0.78, Math.pow(d, 0.88));
+          radZ = lerp(0.28, 0.46, Math.pow(d, 0.90));
+        }
+
+        const segs = Math.max(20, Math.round(radX * 28));
+        for (let s = 0; s < segs; s++) {
+          const ang = (s / segs) * Math.PI * 2;
+          const isFront = Math.sin(ang) > 0.15;
+          if (isFront && y > -0.02 - Math.sin(ang) * 0.28) continue;
+
+          const pleat = 1 + 0.08 * Math.sin(ang * 8 + t * 1.4);
+          const x = Math.cos(ang) * radX * pleat;
+          const z = Math.sin(ang) * radZ * pleat;
+
+          const isRim = r === 0 || r === wrapRows || (isFront && y > -0.14 - Math.sin(ang) * 0.28);
+          if (!isRim && rng() < 0.14) continue;
+
+          const frontLight = (Math.sin(ang) + 1) * 0.5;
+          const edgeGlow = Math.abs(Math.cos(ang)) > 0.80 ? 0.28 : 0;
+          const shade = clamp(frontLight * 0.55 + edgeGlow + (isRim ? 0.34 : 0) + (rng() - 0.5) * 0.12, 0, 1);
+          const col = shade > 0.76 ? 22 : shade > 0.50 ? 21 : shade > 0.28 ? 20 : 19;
+
+          pts.push({
+            kind: "wrap",
+            roseIdx: -1,
+            appearStart: 0.08 + (1 - Math.abs(t - 0.4)) * 0.26,
+            cx0: x * 0.55, cy0: y - 0.35, cz0: z * 0.55,
+            x, y, z,
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col,
+            size: isRim ? 1.12 : 1.0,
+            alpha: isFront ? 0.92 : 0.62,
+            seed: rng()
+          });
+        }
+      }
+
+      // 3D Silk Ribbon Band + Double Bow Loops + Flowing Tails at Waist (y = -0.98)
+      const knotY = -0.98;
+      const knotZ = 0.38;
+
+      for (let i = 0; i < 46; i++) {
+        const ang = (i / 46) * Math.PI * 2;
+        for (let dy = -1; dy <= 1; dy++) {
+          const x = Math.cos(ang) * 0.36;
+          const z = Math.sin(ang) * 0.33;
+          const y = knotY + dy * 0.052;
+          const col = Math.sin(ang) > 0.15 ? 25 : Math.sin(ang) > -0.25 ? 24 : 23;
+          pts.push({
+            kind: "ribbon",
+            roseIdx: -1,
+            appearStart: 0.32,
+            cx0: x, cy0: y, cz0: z,
+            x, y, z,
+            ch: Math.floor(rng() * SURFACE_CHARS.length),
+            col,
+            size: 1.08,
+            alpha: 0.96,
+            seed: rng()
+          });
+        }
+      }
+
+      for (const side of [-1, 1]) {
+        for (let t = 0; t < 44; t++) {
+          const a = (t / 44) * Math.PI * 2;
+          const loopR = 0.48 * Math.sin(a * 0.5);
+          const bx = side * (0.08 + loopR * 1.15);
+          const by = knotY + Math.sin(a) * 0.27 + loopR * 0.14;
+          const bz = knotZ + 0.06 + Math.sin(a * 0.5) * 0.14;
+
+          for (let w = -1; w <= 1; w++) {
+            pts.push({
+              kind: "ribbon",
+              roseIdx: -1,
+              appearStart: 0.38 + (t / 44) * 0.14,
+              cx0: 0, cy0: knotY, cz0: knotZ,
+              x: bx, y: by + w * 0.044, z: bz + (1 - Math.abs(w)) * 0.03,
+              ch: Math.floor(rng() * SURFACE_CHARS.length),
+              col: w === 0 ? 25 : 24,
+              size: 1.12,
+              alpha: 0.97,
+              seed: rng()
+            });
+          }
+        }
+      }
+
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 34; i++) {
+          const u = i / 33;
+          const tx = side * (0.09 + u * 0.34 + Math.sin(u * 4.5) * 0.045);
+          const ty = knotY - 0.06 - u * 1.06;
+          const tz = knotZ + 0.04 + Math.cos(u * 3.5) * 0.05;
+          for (let w = -1; w <= 1; w++) {
+            pts.push({
+              kind: "ribbon",
+              roseIdx: -1,
+              appearStart: 0.42 + u * 0.16,
+              cx0: 0, cy0: knotY, cz0: knotZ,
+              x: tx + w * 0.036, y: ty, z: tz,
+              ch: Math.floor(rng() * SURFACE_CHARS.length),
+              col: w === 0 ? 25 : 24,
+              size: 1.06,
+              alpha: 0.94 * (1 - u * 0.14),
+              seed: rng()
+            });
+          }
+        }
+      }
+
+      return { pts, knot: { x: 0, y: knotY, z: knotZ }, roseCount: ROSE_SPECS.length };
+    }
+
+    // =========================================================================
+    //  AMBIENT FLOATING CURVED ROSE PETALS & TAP BURSTS
+    // =========================================================================
+    const floatingPetals = [];
+    for (let i = 0; i < 24; i++) {
+      const isRed = i % 2 === 0;
+      floatingPetals.push({
+        x: (Math.random() - 0.5) * 2.1,
+        y: Math.random() * 1.25 - 0.12,
+        vx: (Math.random() - 0.5) * 0.024,
+        vy: 0.022 + Math.random() * 0.030,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 1.35,
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.9 + Math.random() * 1.2,
+        size: 6 + Math.random() * 7.5,
+        isRed,
+        alpha: 0.38 + Math.random() * 0.46
+      });
+    }
+
+    const tapBursts = [];
+    function spawnTapBurst(clientX, clientY, count = 24) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 135;
+        const isHeart = Math.random() < 0.28;
+        tapBursts.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 45,
+          life: 0,
+          maxLife: 1.0 + Math.random() * 0.9,
+          col: Math.random() < 0.5 ? (3 + Math.floor(Math.random() * 2)) : (8 + Math.floor(Math.random() * 2)),
+          ch: isHeart ? 30 : Math.floor(Math.random() * SURFACE_CHARS.length),
+          size: isHeart ? 15 : 10 + Math.random() * 5
+        });
+      }
+    }
+
+    // =========================================================================
+    //  BUILD GEOMETRY ONCE AT STARTUP
+    // =========================================================================
+    const envelopeData = generateEnvelopeData();
+    const bouquetData = generateBouquetData();
+
+    const envAllSources = [...envelopeData.bodyPts, ...envelopeData.flapPts, ...envelopeData.heartPts];
+    const morphRng = makeRng(9911);
+    const morphSources = bouquetData.pts.map((_, idx) => {
+      const src = envAllSources[idx % envAllSources.length];
+      return {
+        x: src.x + (morphRng() - 0.5) * 0.22,
+        y: (src.y !== undefined ? src.y : envelopeData.H * 0.5 + src.ly) + (morphRng() - 0.5) * 0.22,
+        z: (src.z !== undefined ? src.z : 0.1) + (morphRng() - 0.5) * 0.22,
+        swirlDir: morphRng() < 0.5 ? 1 : -1,
+        swirlRadius: 0.45 + morphRng() * 1.45,
+        lift: 0.35 + morphRng() * 1.15
+      };
+    });
+
+    // =========================================================================
+    //  CHOREOGRAPHY STATE MACHINE
+    // =========================================================================
+    let phase = "sealed";
+    let phaseTime = 0;
+    let totalTime = 0;
+
+    let rotY = 0;
+    let rotX = 0.05;
+    let targetRotY = 0;
+    let targetRotX = 0.05;
+    let isDragging = false;
+    let dragMoved = 0;
+    let lastPointerX = 0, lastPointerY = 0;
+
+    let lastTopStr = "";
+    let lastBottomStr = "";
+
+    function setTopCaption(fullStr, progress, showCursor = false) {
+      const n = Math.floor(clamp(progress, 0, 1) * fullStr.length);
+      const s = fullStr.slice(0, n);
+      const html = s + (showCursor && n < fullStr.length ? `<span class="cursor-blink"></span>` : "");
+      if (html !== lastTopStr) {
+        topTextEl.innerHTML = html;
+        lastTopStr = html;
+      }
+    }
+
+    function setBouquetTopCaption(titleStr, subStr, titleProg, subProg) {
+      const nt = Math.floor(clamp(titleProg, 0, 1) * titleStr.length);
+      const ns = Math.floor(clamp(subProg, 0, 1) * subStr.length);
+      const tPart = titleStr.slice(0, nt);
+      const sPart = subStr.slice(0, ns);
+      const heartHtml = nt === titleStr.length ? ` <span class="heart-inline" style="color:#ff3b6b;">♥</span>` : "";
+      const tCursor = (nt > 0 && nt < titleStr.length) ? `<span class="cursor-blink"></span>` : "";
+      const sCursor = (ns > 0 && ns < subStr.length) ? `<span class="cursor-blink"></span>` : "";
+      const html = `<span class="love-headline">${tPart}${heartHtml}${tCursor}</span>` +
+                   (ns > 0 ? `<span class="love-sub">${sPart}${sCursor}</span>` : "");
+      if (html !== lastTopStr) {
+        topTextEl.innerHTML = html;
+        lastTopStr = html;
+      }
+    }
+
+    function setBottomCaption(fullStr, progress, withHeart = false) {
+      const n = Math.floor(clamp(progress, 0, 1) * fullStr.length);
+      const s = fullStr.slice(0, n);
+      const heartHtml = (withHeart && n === fullStr.length) ? `<span class="heart-inline">♥</span>` : "";
+      const cursorHtml = (n > 0 && n < fullStr.length) ? `<span class="cursor-blink"></span>` : "";
+      const html = s + heartHtml + cursorHtml;
+      if (html !== lastBottomStr) {
+        bottomTextEl.innerHTML = html;
+        lastBottomStr = html;
+      }
+    }
+
+    function setPhase(nextPhase) {
+      phase = nextPhase;
+      phaseTime = 0;
+      if (nextPhase === "sealed") {
+        targetRotY = 0;
+        targetRotX = 0.04;
+        bottomTextEl.innerHTML = "";
+        lastBottomStr = "";
+        topTextEl.style.opacity = "1";
+        hintPillEl.textContent = "tap the heart to open ♥";
+        hintPillEl.classList.add("visible");
+      } else if (nextPhase === "opening") {
+        hintPillEl.classList.remove("visible");
+        SoundEngine.start();
+        SoundEngine.playChime();
+      } else if (nextPhase === "morph") {
+        hintPillEl.classList.remove("visible");
+        SoundEngine.playChime();
+      } else if (nextPhase === "bouquet") {
+        hintPillEl.classList.remove("visible");
+      } else if (nextPhase === "interactive") {
+        hintPillEl.textContent = "drag to rotate · tap for petals";
+        hintPillEl.classList.add("visible");
+        setTimeout(() => {
+          if (phase === "interactive") hintPillEl.classList.remove("visible");
+        }, 4200);
+      }
+    }
+
+    // =========================================================================
+    //  RESIZE & DPR HANDLING
+    // =========================================================================
+    let W = 0, H = 0, DPR = 1;
+    function resize() {
+      const rect = stageWrap.getBoundingClientRect();
+      W = Math.max(1, Math.floor(rect.width));
+      H = Math.max(1, Math.floor(rect.height));
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // =========================================================================
+    //  POINTER / TOUCH INTERACTION
+    // =========================================================================
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragMoved = 0;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDragging) {
+        if (e.pointerType === "mouse" && (phase === "sealed" || phase === "interactive")) {
+          const rect = canvas.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          targetRotY = nx * 0.28;
+          targetRotX = 0.05 + ny * 0.14;
+        }
+        return;
+      }
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      dragMoved += Math.hypot(dx, dy);
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+
+      if (phase === "interactive" || phase === "bouquet" || phase === "sealed") {
+        targetRotY = clamp(targetRotY + dx * 0.0085, -1.25, 1.25);
+        targetRotX = clamp(targetRotX + dy * 0.006, -0.45, 0.52);
+      }
+    });
+
+    function onPointerUp(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragMoved < 14) {
+        if (phase === "sealed") {
+          spawnTapBurst(e.clientX, e.clientY, 32);
+          setPhase("opening");
+        } else if (phase === "opening" && phaseTime > 2.4) {
+          spawnTapBurst(e.clientX, e.clientY, 26);
+          setPhase("morph");
+        } else if (phase === "bouquet" || phase === "interactive") {
+          spawnTapBurst(e.clientX, e.clientY, 24);
+          SoundEngine.playSparkle();
+        }
+      }
+    }
+    canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", onPointerUp);
+
+    btnAudio.addEventListener("click", () => {
+      const on = SoundEngine.toggle();
+      btnAudio.classList.toggle("active", on);
+      btnAudio.textContent = on ? "♪ sound" : "♪ muted";
+    });
+
+    btnCode.addEventListener("click", () => {
+      const hidden = appEl.classList.toggle("code-hidden");
+      btnCode.classList.toggle("active", !hidden);
+      btnCode.textContent = hidden ? "</> show" : "</> code";
+      setTimeout(resize, 60);
+      setTimeout(resize, 460);
+    });
+
+    btnReplay.addEventListener("click", () => {
+      setPhase("sealed");
+    });
+
+    // =========================================================================
+    //  PROJECTION & FAST PAINTER-SORTED RENDER BUFFER
+    // =========================================================================
+    const MAX_RENDER_PTS = 9000;
+    const renderBuf = new Array(MAX_RENDER_PTS);
+    for (let i = 0; i < MAX_RENDER_PTS; i++) {
+      renderBuf[i] = { sx: 0, sy: 0, z: 0, sz: 0, ch: 0, col: 0, a: 1 };
+    }
+    let renderCount = 0;
+
+    function project3D(x, y, z, cosY, sinY, cosX, sinX, camZ, focal, cx, cy) {
+      const rx = x * cosY + z * sinY;
+      const rz1 = -x * sinY + z * cosY;
+      const ry = y * cosX - rz1 * sinX;
+      const rz = y * sinX + rz1 * cosX;
+
+      const dist = camZ - rz;
+      if (dist < 0.8) return null;
+      const inv = focal / dist;
+      return {
+        sx: cx + rx * inv,
+        sy: cy - ry * inv,
+        z: rz,
+        inv
+      };
+    }
+
+    function pushPoint(proj, ch, col, baseSize, alpha) {
+      if (!proj || renderCount >= MAX_RENDER_PTS) return;
+      if (proj.sx < -34 || proj.sx > W + 34 || proj.sy < -34 || proj.sy > H + 34) return;
+      const item = renderBuf[renderCount++];
+      item.sx = proj.sx;
+      item.sy = proj.sy;
+      item.z = proj.z;
+      // Rich crisp glyph scaling so petals form sculpted glowing ribbons on mobile AND desktop!
+      item.sz = clamp(baseSize * proj.inv * 0.118, 6.8, 28);
+      item.ch = ch;
+      item.col = col;
+      item.a = alpha;
+    }
+
+    function flushRenderBuffer() {
+      const slice = renderBuf.slice(0, renderCount);
+      slice.sort((a, b) => a.z - b.z);
+
+      let prevAlpha = -1;
+      for (let i = 0; i < slice.length; i++) {
+        const p = slice[i];
+        if (p.a <= 0.02) continue;
+        const qAlpha = Math.round(p.a * 20) / 20;
+        if (qAlpha !== prevAlpha) {
+          ctx.globalAlpha = qAlpha;
+          prevAlpha = qAlpha;
+        }
+        const half = p.sz * 0.5;
+        ctx.drawImage(
+          atlas,
+          p.ch * CELL, p.col * CELL, CELL, CELL,
+          p.sx - half, p.sy - half, p.sz, p.sz
+        );
+      }
+      ctx.globalAlpha = 1;
+      renderCount = 0;
+    }
+
+    // =========================================================================
+    //  DRAW FLOATING CURVED ROSE PETALS & TAP BURSTS
+    // =========================================================================
+    function drawFloatingPetals(dt) {
+      for (let i = 0; i < floatingPetals.length; i++) {
+        const p = floatingPetals[i];
+        p.y += p.vy * dt;
+        p.x += (p.vx + Math.sin(totalTime * p.wobbleSpeed + p.wobblePhase) * 0.025) * dt;
+        p.rot += p.vRot * dt;
+
+        if (p.y > 1.15) {
+          p.y = -0.12;
+          p.x = (Math.random() - 0.5) * 2.1;
+        }
+        if (p.x < -1.15) p.x = 1.15;
+        if (p.x > 1.15) p.x = -1.15;
+
+        const px = W * 0.5 + p.x * W * 0.55;
+        const py = p.y * H;
+        const flip = 0.55 + 0.45 * Math.abs(Math.sin(totalTime * 1.3 + p.wobblePhase));
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(p.rot);
+        ctx.scale(1, flip);
+        ctx.globalAlpha = p.alpha;
+
+        // Tapered natural rose-petal curve (curved teardrop with cleft tip)
+        const s = p.size;
+        const grad = ctx.createLinearGradient(-s * 0.6, -s, s * 0.6, s);
+        if (p.isRed) {
+          grad.addColorStop(0, "rgba(255, 118, 152, 0.95)");
+          grad.addColorStop(0.55, "rgba(216, 22, 66, 0.85)");
+          grad.addColorStop(1, "rgba(88, 6, 24, 0.35)");
+        } else {
+          grad.addColorStop(0, "rgba(255, 204, 228, 0.95)");
+          grad.addColorStop(0.55, "rgba(236, 78, 146, 0.85)");
+          grad.addColorStop(1, "rgba(110, 14, 58, 0.35)");
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.92);
+        ctx.bezierCurveTo(s * 0.95, s * 0.35, s * 0.82, -s * 0.72, s * 0.14, -s * 0.86);
+        ctx.quadraticCurveTo(0, -s * 0.62, -s * 0.14, -s * 0.86);
+        ctx.bezierCurveTo(-s * 0.82, -s * 0.72, -s * 0.95, s * 0.35, 0, s * 0.92);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTapBursts(dt) {
+      for (let i = tapBursts.length - 1; i >= 0; i--) {
+        const b = tapBursts[i];
+        b.life += dt;
+        if (b.life >= b.maxLife) {
+          tapBursts.splice(i, 1);
+          continue;
+        }
+        b.vy += 120 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vx *= 0.98;
+        const a = (1 - b.life / b.maxLife) * 0.95;
+        ctx.globalAlpha = a;
+        const half = b.size * 0.5;
+        ctx.drawImage(
+          atlas,
+          b.ch * CELL, b.col * CELL, CELL, CELL,
+          b.x - half, b.y - half, b.size, b.size
+        );
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // =========================================================================
+    //  DRAW LOVE LETTER PARCHMENT CARD (Auto-fitted text — zero horizontal clipping!)
+    // =========================================================================
+    function drawLoveLetterCard(slideT, typeT, fadeAlpha, cx, cy, unitScale) {
+      if (slideT <= 0.01 || fadeAlpha <= 0.01) return;
+
+      const cardW = clamp(W * 0.80, 240, Math.min(340, unitScale * 2.65));
+      const cardH = cardW * 0.62;
+      const cardCenterY = cy - lerp(-unitScale * 0.04, unitScale * 0.96, easeOutCubic(slideT));
+
+      ctx.save();
+      ctx.globalAlpha = fadeAlpha;
+
+      const left = cx - cardW * 0.5;
+      const top = cardCenterY - cardH * 0.5;
+
+      // Soft ambient shadow behind card
+      ctx.shadowColor = "rgba(0, 0, 0, 0.62)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+
+      // Warm cream stationery card
+      const grad = ctx.createLinearGradient(left, top, left, top + cardH);
+      grad.addColorStop(0, "#f6f0e8");
+      grad.addColorStop(1, "#e8dfd4");
+      ctx.fillStyle = grad;
+      roundRectPath(ctx, left, top, cardW, cardH, 7);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Subtle rose-gold inner frame
+      ctx.strokeStyle = "rgba(188, 114, 138, 0.30)";
+      ctx.lineWidth = 1;
+      roundRectPath(ctx, left + 7, top + 7, cardW - 14, cardH - 14, 4);
+      ctx.stroke();
+
+      // Tiny crimson heart emblem at top right
+      ctx.fillStyle = "rgba(210, 42, 82, 0.72)";
+      ctx.font = `500 ${Math.round(cardW * 0.048)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      ctx.fillText("♥", left + cardW - 14, top + 11);
+
+      // Dynamically measure longest line to guarantee generous left/right margins on ANY phone!
+      const innerMaxW = cardW - 44;
+      let fontSize = clamp(cardW * 0.046, 10, 14.5);
+      ctx.font = `400 ${fontSize}px "JetBrains Mono", Consolas, monospace`;
+      let widest = 0;
+      for (const l of CONFIG.letterLines) {
+        widest = Math.max(widest, ctx.measureText(l).width);
+      }
+      if (widest > innerMaxW && widest > 0) {
+        fontSize = fontSize * (innerMaxW / widest);
+      }
+
+      const fullText = CONFIG.letterLines.join("\n");
+      const visibleChars = Math.floor(clamp(typeT, 0, 1) * fullText.length);
+      const shownLines = fullText.slice(0, visibleChars).split("\n");
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const lineH = fontSize * 1.68;
+      const totalH = (CONFIG.letterLines.length - 1) * lineH;
+      const startY = cardCenterY - totalH * 0.5 + 3;
+
+      for (let i = 0; i < shownLines.length; i++) {
+        const line = shownLines[i];
+        const y = startY + i * lineH;
+        const isGreeting = i === 0;
+        if (isGreeting) {
+          ctx.fillStyle = "#b81d48";
+          ctx.font = `600 ${fontSize * 1.06}px "JetBrains Mono", Consolas, monospace`;
+        } else {
+          ctx.fillStyle = "#2d2329";
+          ctx.font = `400 ${fontSize}px "JetBrains Mono", Consolas, monospace`;
+        }
+        ctx.fillText(line, cx, y);
+
+        if (i === shownLines.length - 1 && visibleChars < fullText.length && Math.floor(totalTime * 3) % 2 === 0) {
+          const tw = ctx.measureText(line).width;
+          ctx.fillStyle = "#d92b5a";
+          ctx.fillRect(cx + tw * 0.5 + 3, y - fontSize * 0.52, 1.8, fontSize * 1.05);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    // =========================================================================
+    //  DRAW HANGING GIFT TAG ("for Mary ♥")
+    // =========================================================================
+    function drawGiftTag(knotProj, alpha, unitScale) {
+      if (!knotProj || alpha <= 0.02) return;
+
+      const swing = Math.sin(totalTime * 1.55) * 0.06;
+      const stringLen = unitScale * 0.42;
+      const tagW = clamp(unitScale * 0.88, 90, 130);
+      const tagH = tagW * 0.34;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(knotProj.sx, knotProj.sy);
+      ctx.rotate(0.40 + swing);
+
+      ctx.strokeStyle = "rgba(230, 206, 220, 0.62)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(stringLen * 0.42, 4, stringLen, 0);
+      ctx.stroke();
+
+      const tx = stringLen - 3;
+      const ty = -tagH * 0.5;
+      ctx.fillStyle = "rgba(10, 6, 13, 0.90)";
+      ctx.strokeStyle = "rgba(235, 200, 218, 0.66)";
+      ctx.lineWidth = 1.1;
+      roundRectPath(ctx, tx, ty, tagW, tagH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(tx + 10, 0, 2.5, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 165, 198, 0.80)";
+      ctx.stroke();
+
+      const fs = clamp(tagH * 0.37, 10.5, 13.5);
+      ctx.font = `400 ${fs}px "JetBrains Mono", Consolas, monospace`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f5e9f0";
+      ctx.fillText(CONFIG.tagText, tx + 19, 0.5);
+
+      const textW = ctx.measureText(CONFIG.tagText).width;
+      ctx.fillStyle = "#ff4578";
+      ctx.fillText(" ♥", tx + 19 + textW, 0.5);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  UPDATE SCROLLING CODE PANEL SYNCED TO PHASE
+    // =========================================================================
+    let currentCodeY = 0;
+    function updateCodeScroll(dt) {
+      if (appEl.classList.contains("code-hidden")) return;
+
+      let progress = 0;
+      if (phase === "sealed") {
+        progress = 0.04 + 0.05 * (0.5 + 0.5 * Math.sin(totalTime * 0.4));
+      } else if (phase === "opening") {
+        progress = lerp(0.16, 0.42, clamp(phaseTime / CONFIG.letterHoldSeconds, 0, 1));
+      } else if (phase === "morph") {
+        progress = lerp(0.42, 0.58, clamp(phaseTime / 2.6, 0, 1));
+      } else if (phase === "bouquet") {
+        progress = lerp(0.58, 0.94, clamp(phaseTime / 6.4, 0, 1));
+      } else {
+        progress = 0.72 + 0.24 * (0.5 + 0.5 * Math.sin(phaseTime * 0.14));
+      }
+
+      const panelH = codeScrollEl.parentElement.clientHeight || 160;
+      const contentH = codeScrollEl.scrollHeight || 900;
+      const maxScroll = Math.max(0, contentH - panelH + 24);
+      const targetY = progress * maxScroll;
+      currentCodeY += (targetY - currentCodeY) * Math.min(1, dt * 2.8);
+      codeScrollEl.style.transform = `translate3d(0, ${-currentCodeY.toFixed(1)}px, 0)`;
+
+      const activeIdx = Math.min(
+        codeLineEls.length - 1,
+        Math.floor((currentCodeY + panelH * 0.32) / (contentH / codeLineEls.length))
+      );
+      for (let i = 0; i < codeLineEls.length; i++) {
+        const shouldHl = Math.abs(i - activeIdx) <= 1;
+        if (shouldHl && !codeLineEls[i].classList.contains("hl")) {
+          codeLineEls[i].classList.add("hl");
+        } else if (!shouldHl && codeLineEls[i].classList.contains("hl")) {
+          codeLineEls[i].classList.remove("hl");
+        }
+      }
+    }
+
+    // =========================================================================
+    //  MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      totalTime += dt;
+      phaseTime += dt;
+
+      const autoSwayY = phase === "interactive" ? Math.sin(totalTime * 0.55) * 0.14 : Math.sin(totalTime * 0.6) * 0.05;
+      const autoSwayX = Math.sin(totalTime * 0.42) * 0.02;
+      rotY += (targetRotY - rotY) * Math.min(1, dt * 6.5);
+      rotX += (targetRotX - rotX) * Math.min(1, dt * 6.5);
+
+      const effRotY = rotY + autoSwayY;
+      const effRotX = rotX + autoSwayX;
+      const cosY = Math.cos(effRotY), sinY = Math.sin(effRotY);
+      const cosX = Math.cos(effRotX), sinX = Math.sin(effRotX);
+
+      const minDim = Math.min(W, H);
+      const cx = W * 0.5;
+      const cy = H * 0.51;
+
+      ctx.fillStyle = "#030205";
+      ctx.fillRect(0, 0, W, H);
+
+      const auraPulse = 0.15 + 0.03 * Math.sin(totalTime * 1.4);
+      const auraGrad = ctx.createRadialGradient(cx, cy - minDim * 0.06, 8, cx, cy, minDim * 0.60);
+      auraGrad.addColorStop(0, `rgba(218, 24, 76, ${auraPulse.toFixed(3)})`);
+      auraGrad.addColorStop(0.5, `rgba(148, 22, 82, ${(auraPulse * 0.44).toFixed(3)})`);
+      auraGrad.addColorStop(1, "rgba(3, 2, 5, 0)");
+      ctx.fillStyle = auraGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      drawFloatingPetals(dt);
+
+      // -----------------------------------------------------------------------
+      // PHASE 0 & 1: SEALED ENVELOPE -> OPEN FLAP -> LOVE LETTER CARD
+      // -----------------------------------------------------------------------
+      if (phase === "sealed" || phase === "opening") {
+        const camZ = 8.4;
+        const focal = minDim * 1.56;
+        const unitScale = focal / camZ;
+
+        setTopCaption(CONFIG.introCaption, totalTime / 1.9, true);
+
+        const isOpening = phase === "opening";
+        const flapOpen = isOpening ? easeInOutCubic(phaseTime / 1.05) : 0;
+        const flapAngle = flapOpen * Math.PI * 0.96;
+        const cardSlide = isOpening ? clamp((phaseTime - 0.72) / 1.15, 0, 1) : 0;
+        const typeProg = isOpening ? clamp((phaseTime - 1.55) / 3.1, 0, 1) : 0;
+        const heartDissolve = isOpening ? clamp(phaseTime / 0.75, 0, 1) : 0;
+
+        if (isOpening && phaseTime > 4.9 && !hintPillEl.classList.contains("visible")) {
+          hintPillEl.textContent = "tap anywhere for your roses ♥";
+          hintPillEl.classList.add("visible");
+        }
+
+        if (isOpening && phaseTime >= CONFIG.letterHoldSeconds) {
+          setPhase("morph");
+        }
+
+        const envOffsetY = isOpening ? -0.44 * easeOutCubic(cardSlide) : Math.sin(totalTime * 1.6) * 0.04;
+        const cosF = Math.cos(flapAngle), sinF = Math.sin(flapAngle);
+        const hingeY = envelopeData.H * 0.5;
+
+        const drawFlap = () => {
+          for (let i = 0; i < envelopeData.flapPts.length; i++) {
+            const p = envelopeData.flapPts[i];
+            const ry = hingeY + p.ly * cosF;
+            const rz = 0.09 + p.ly * sinF;
+            const proj = project3D(p.x, ry + envOffsetY, rz, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+            pushPoint(proj, p.ch, p.col, p.size * 0.76, p.alpha);
+          }
+        };
+
+        // 1) Draw envelope back + opened flap behind letter card
+        for (let i = 0; i < envelopeData.bodyPts.length; i++) {
+          const p = envelopeData.bodyPts[i];
+          if (p.z < 0) {
+            const proj = project3D(p.x, p.y + envOffsetY, p.z, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+            pushPoint(proj, p.ch, p.col, p.size * 0.76, p.alpha);
+          }
+        }
+        if (flapOpen >= 0.48) drawFlap();
+        flushRenderBuffer();
+
+        // 2) Draw front envelope pocket BELOW the emerged card (keeps card crisp & spotless!)
+        if (isOpening && cardSlide > 0.01) {
+          // Draw lower front pocket first, then letter card crisp on top of upper lip
+          for (let i = 0; i < envelopeData.bodyPts.length; i++) {
+            const p = envelopeData.bodyPts[i];
+            if (p.z >= 0) {
+              const proj = project3D(p.x, p.y + envOffsetY, p.z, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+              pushPoint(proj, p.ch, p.col, p.size * 0.76, p.alpha);
+            }
+          }
+          flushRenderBuffer();
+          drawLoveLetterCard(cardSlide, typeProg, 1, cx, cy - envOffsetY * unitScale * 0.35, unitScale);
+        } else {
+          // Closed/opening envelope before card rises
+          for (let i = 0; i < envelopeData.bodyPts.length; i++) {
+            const p = envelopeData.bodyPts[i];
+            if (p.z >= 0) {
+              const proj = project3D(p.x, p.y + envOffsetY, p.z, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+              pushPoint(proj, p.ch, p.col, p.size * 0.76, p.alpha);
+            }
+          }
+          if (flapOpen < 0.48) drawFlap();
+        }
+
+        // 3) 3D Ruby Wax Heart Seal
+        if (heartDissolve < 0.99) {
+          const beat = phase === "sealed"
+            ? 1 + 0.055 * Math.pow(Math.max(0, Math.sin(totalTime * 2.8)), 4)
+            : 1 + heartDissolve * 0.42;
+          const hAlpha = 1 - easeOutCubic(heartDissolve);
+          for (let i = 0; i < envelopeData.heartPts.length; i++) {
+            const p = envelopeData.heartPts[i];
+            const hx = p.x * beat + p.vx * heartDissolve * heartDissolve;
+            const hy = p.y * beat + envOffsetY + p.vy * heartDissolve * heartDissolve;
+            const hz = p.z + p.vz * heartDissolve * heartDissolve;
+            const proj = project3D(hx, hy, hz, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+            pushPoint(proj, p.ch, p.col, p.size * 0.86, hAlpha);
+          }
+          flushRenderBuffer();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // PHASE 2: PARTICLE SWIRL MORPH (Envelope & Letter -> Close-Up Hero Rose!)
+      // -----------------------------------------------------------------------
+      else if (phase === "morph") {
+        const dur = 2.65;
+        const u = clamp(phaseTime / dur, 0, 1);
+        const easeU = easeInOutCubic(u);
+
+        topTextEl.style.opacity = String(clamp(1 - u * 2.2, 0, 1));
+
+        const camZ = lerp(8.4, 4.35, easeU);
+        const focal = minDim * 1.56;
+        const lookOffsetY = lerp(0.0, -0.56, easeU);
+
+        if (u < 0.32) {
+          const unitScale = focal / camZ;
+          drawLoveLetterCard(1, 1, 1 - u / 0.32, cx, cy, unitScale);
+        }
+
+        const swirlStrength = Math.sin(u * Math.PI);
+        const bPts = bouquetData.pts;
+
+        for (let i = 0; i < bPts.length; i++) {
+          const p = bPts[i];
+          const src = morphSources[i];
+          const isHero = p.roseIdx === 0;
+          const targetX = isHero ? lerp(p.cx0, p.x, smoothstep((u - 0.35) / 0.65)) : p.x * 0.65;
+          const targetY = isHero ? lerp(p.cy0, p.y, smoothstep((u - 0.35) / 0.65)) : p.y * 0.65;
+          const targetZ = isHero ? lerp(p.cz0, p.z, smoothstep((u - 0.35) / 0.65)) : p.z * 0.65;
+
+          const baseX = lerp(src.x, targetX, easeU);
+          const baseY = lerp(src.y, targetY, easeU);
+          const baseZ = lerp(src.z, targetZ, easeU);
+
+          const ang = swirlStrength * 3.2 * src.swirlDir + p.seed * 6.28;
+          const rad = swirlStrength * src.swirlRadius * (isHero ? 0.62 : 1.05);
+          const px = baseX + Math.cos(ang) * rad;
+          const py = baseY + swirlStrength * src.lift * 0.45 + lookOffsetY;
+          const pz = baseZ + Math.sin(ang) * rad;
+
+          const alpha = isHero
+            ? lerp(0.75, p.alpha, easeU)
+            : lerp(0.42, 0.06, smoothstep((u - 0.45) / 0.55));
+
+          if (alpha <= 0.03) continue;
+
+          const col = (swirlStrength > 0.35 && !isHero)
+            ? (p.seed < 0.5 ? 3 : 8)
+            : p.col;
+
+          const proj = project3D(px, py, pz, cosY, sinY, cosX, sinX, camZ, focal, cx, cy);
+          pushPoint(proj, p.ch, col, p.size * (isHero ? 0.88 : 0.66), alpha);
+        }
+
+        flushRenderBuffer();
+
+        if (u >= 1) {
+          topTextEl.innerHTML = "";
+          lastTopStr = "";
+          topTextEl.style.opacity = "1";
+          setPhase("bouquet");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // PHASE 3 & 4: HERO ZOOM-OUT -> FULL 7-ROSE RED & PINK BOUQUET -> INTERACTIVE
+      // -----------------------------------------------------------------------
+      else {
+        const isIntro = phase === "bouquet";
+        const t = isIntro ? phaseTime : 100;
+
+        const zoomOut = isIntro ? easeInOutCubic(clamp((t - 0.35) / 2.25, 0, 1)) : 1;
+        const camZ = lerp(4.35, 9.35, zoomOut);
+        const focal = minDim * 1.56;
+        const lookOffsetY = lerp(-0.56, 0.05, zoomOut);
+        const unitScale = focal / camZ;
+
+        // Top headline above the roses: "I Love you Mary ♥" + subtitle
+        const titleProg = isIntro ? clamp((t - 1.1) / 1.45, 0, 1) : 1;
+        const subProg = isIntro ? clamp((t - 2.45) / 1.55, 0, 1) : 1;
+        setBouquetTopCaption(CONFIG.bouquetTitle, CONFIG.bouquetCaption, titleProg, subProg);
+
+        const botProg = isIntro ? clamp((t - 4.75) / 1.35, 0, 1) : 1;
+        setBottomCaption(CONFIG.closingCaption, botProg, true);
+
+        const bPts = bouquetData.pts;
+        const breath = 1 + 0.012 * Math.sin(totalTime * 1.45);
+
+        for (let i = 0; i < bPts.length; i++) {
+          const p = bPts[i];
+          let alpha = p.alpha;
+          let px = p.x, py = p.y, pz = p.z;
+
+          if (p.kind === "rose") {
+            if (p.roseIdx === 0) {
+              const heroBloom = isIntro ? lerp(0.84, 1.0, easeOutCubic(clamp(t / 1.2, 0, 1))) : 1.0;
+              px = lerp(p.cx0, p.x, heroBloom);
+              py = lerp(p.cy0, p.y, heroBloom);
+              pz = lerp(p.cz0, p.z, heroBloom);
+            } else {
+              const startSec = 1.65 + p.appearStart * 3.1;
+              const localU = isIntro ? clamp((t - startSec) / 1.35, 0, 1) : 1;
+              if (localU <= 0.005) continue;
+              const bloomE = easeOutCubic(localU);
+              px = lerp(p.cx0, p.x, bloomE);
+              py = lerp(p.cy0, p.y, bloomE);
+              pz = lerp(p.cz0, p.z, bloomE);
+              alpha *= smoothstep(localU * 2.2);
+            }
+          } else {
+            const startSec = 1.05 + p.appearStart * 2.6;
+            const localU = isIntro ? clamp((t - startSec) / 1.3, 0, 1) : 1;
+            if (localU <= 0.005) continue;
+            const e = easeOutCubic(localU);
+            px = lerp(p.cx0, p.x, e);
+            py = lerp(p.cy0, p.y, e);
+            pz = lerp(p.cz0, p.z, e);
+            alpha *= e;
+          }
+
+          const waveY = Math.sin(totalTime * 1.2 + p.x * 1.4) * 0.014;
+          const proj = project3D(
+            px * breath,
+            py * breath + lookOffsetY + waveY,
+            pz * breath,
+            cosY, sinY, cosX, sinX, camZ, focal, cx, cy
+          );
+          pushPoint(proj, p.ch, p.col, p.size * 0.86, alpha);
+        }
+
+        flushRenderBuffer();
+
+        const tagAlpha = isIntro ? easeOutCubic(clamp((t - 3.65) / 1.15, 0, 1)) : 1;
+        if (tagAlpha > 0.01) {
+          const knotProj = project3D(
+            bouquetData.knot.x * breath,
+            bouquetData.knot.y * breath + lookOffsetY,
+            bouquetData.knot.z * breath,
+            cosY, sinY, cosX, sinX, camZ, focal, cx, cy
+          );
+          drawGiftTag(knotProj, tagAlpha, unitScale);
+        }
+
+        if (isIntro && t >= 6.45) {
+          setPhase("interactive");
+        }
+      }
+
+      drawTapBursts(dt);
+      updateCodeScroll(dt);
+    }
+
+    setPhase("sealed");
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
